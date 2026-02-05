@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>五年级数学评估 (Google Login)</title>
+
+<script>
+  MathJax = {
+    tex: { inlineMath: [['\\(', '\\)']] }
+  };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+
+<style>
+/* ====== 全局样式 ====== */
+body {
+  font-family: "ZCOOL KuaiLe", "Microsoft YaHei", sans-serif;
+  font-size: 18px; 
+  /* 背景图保留数学题的风格 */
+  background: url('https://png.pngtree.com/background/20210712/original/pngtree-cute-hand-drawn-style-math-education-blue-plaid-background-picture-image_1176978.jpg') no-repeat center center fixed;
+  background-size: cover;
+  min-height: 100vh;
+  padding: 20px;
+  color: #333;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 主容器 (卡片风格) */
+#wrapper {
+  background: rgba(255, 255, 255, 0.95);
+  padding: 30px;
+  border-radius: 25px;
+  max-width: 800px;
+  width: 100%;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  backdrop-filter: blur(5px);
+  border: 4px solid #fff;
+}
+
+h1 {
+  font-size: 2.2rem;
+  text-align: center;
+  margin-bottom: 25px;
+  color: #2c3e50;
+  text-shadow: 2px 2px 0px #FFD700;
+  font-weight: 900;
+}
+
+/* ====== 登录屏幕样式 ====== */
+#start-screen { text-align: center; padding: 10px; }
+
+.input-group {
+  margin-bottom: 25px;
+  background: #f0faff;
+  padding: 20px;
+  border-radius: 20px;
+  border: 2px dashed #4FACFE;
+  max-width: 500px;
+  margin: 0 auto 20px auto;
+}
+
+.input-group label {
+  display: block;
+  font-size: 1.3rem;
+  margin-bottom: 12px;
+  font-weight: bold;
+  color: #4FACFE;
+}
+
+.input-group select {
+  width: 100%;
+  padding: 12px;
+  font-size: 1.2rem;
+  border: 2px solid #bce0fd;
+  border-radius: 12px;
+  outline: none;
+  font-family: inherit;
+}
+
+.google-btn-container {
+  background: #fffcf0;
+  padding: 25px;
+  border-radius: 20px;
+  border: 2px dashed #FFD700;
+  max-width: 500px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.google-label {
+  margin-bottom: 15px; font-weight:bold; color:#f39c12; font-size: 1.3rem;
+}
+
+#welcome-msg {
+  display: none;
+  margin-top: 20px;
+  padding: 15px;
+  background-color: #d1f2eb;
+  border-radius: 15px;
+  color: #117a65;
+  font-weight: bold;
+  border: 2px solid #a3e4d7;
+  width: 100%;
+}
+
+#manualStartBtn {
+  display: none;
+  font-size: 1.5rem;
+  padding: 12px 40px;
+  background: #2ecc71;
+  color: white;
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  margin-top: 20px;
+  font-weight: bold;
+  box-shadow: 0 5px 0 #219a52;
+  font-family: inherit;
+}
+#manualStartBtn:active { transform: translateY(4px); box-shadow: 0 2px 0 #219a52; }
+
+/* ====== 测验内容样式 ====== */
+#quiz-content { display: none; }
+
+#student-info-display {
+  text-align: right; 
+  font-size: 1.1rem; 
+  color: #555;
+  margin-bottom: 15px; 
+  border-bottom: 2px dashed #eee; 
+  padding-bottom: 10px;
+  font-weight: bold;
+}
+
+#q-index {
+  font-size: 1.4rem;
+  margin-bottom: 15px;
+  font-weight: bold;
+  color: #7f8c8d;
+}
+
+#question {
+  font-size: 1.8rem;
+  margin-bottom: 25px;
+  line-height: 1.5;
+  font-weight: bold;
+  color: #2c3e50;
+}
+
+/* 选项按钮 */
+.opt {
+  font-size: 1.5rem;
+  padding: 15px 20px;
+  margin-bottom: 15px;
+  border-radius: 15px;
+  border: 3px solid #e0e0e0;
+  background: #fff;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+}
+.opt:hover {
+  background: #f0f8ff;
+  border-color: #4FACFE;
+  transform: translateX(5px);
+}
+.opt.correct {
+  background: #d4edda; border-color: #28a745; color: #155724;
+}
+.opt.correct::after { content: " ✅"; }
+
+.opt.wrong {
+  background: #f8d7da; border-color: #dc3545; color: #721c24;
+}
+.opt.wrong::after { content: " ❌"; }
+
+/* 底部控制栏 */
+.controls {
+  margin-top: 30px;
+  text-align: center;
+  border-top: 2px solid #eee;
+  padding-top: 20px;
+}
+
+#nextBtn {
+  font-size: 1.4rem;
+  padding: 12px 35px;
+  background: #4FACFE;
+  color: white;
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  box-shadow: 0 5px 0 #2c80b9;
+  font-weight: bold;
+  font-family: inherit;
+}
+#nextBtn:active { transform: translateY(4px); box-shadow: 0 2px 0 #2c80b9; }
+#nextBtn:disabled {
+  background: #bdc3c7; box-shadow: none; cursor: not-allowed;
+  transform: none;
+}
+
+.score {
+  font-size: 1.6rem; margin-top: 15px; font-weight: 900; color: #f39c12;
+}
+
+/* 结果页样式 */
+.final-score-big {
+   font-size: 4rem; margin: 20px 0; color: #2ecc71;
+   font-weight: 900; text-shadow: 2px 2px 0 #a3e4d7;
+}
+.result-box {
+   padding: 15px; border-radius: 10px; font-size: 1.2rem; margin: 20px auto;
+}
+.result-success { background:#eafaf1; border: 2px solid #2ecc71; color: #2ecc71; }
+.result-error { background:#fdedec; border: 2px solid #e74c3c; color: #e74c3c; }
+
+</style>
+</head>
+<body>
+
+<div id="wrapper">
+  <h1>五年级数学评估</h1>
+
+  <div id="start-screen">
+      <div class="input-group">
+          <label for="student-class">步骤 1: 选择班级</label>
+          <select id="student-class">
+              <option value="">-- 请选择班级 --</option>
+              <option value="5M">5M</option>
+              <option value="5K">5K</option>
+              <option value="5B">5B</option>
+              <option value="5H">5H</option>
+              <option value="5J">5J</option>
+          </select>
+      </div>
+
+      <div class="google-btn-container">
+          <label class="google-label">步骤 2: Google 账号登录</label>
+          
+          <div id="g_id_onload"
+               data-client_id="1006856013626-uk3eq5tchv9t65gqosb0k6rst7hi1eeb.apps.googleusercontent.com"
+               data-callback="handleCredentialResponse"
+               data-auto_prompt="false">
+          </div>
+          
+          <div class="g_id_signin"
+               data-type="standard"
+               data-size="large"
+               data-theme="filled_blue"
+               data-text="sign_in_with"
+               data-shape="pill"
+               data-logo_alignment="left">
+          </div>
+
+          <div id="welcome-msg"></div>
+          <button id="manualStartBtn">开始作答! 🚀</button>
+      </div>
+  </div>
+
+  <div id="quiz-content">
+      <div id="student-info-display"></div>
+      <div id="q-index">第 <span id="cur">1</span> / <span id="total">0</span> 题</div>
+      <div id="question"></div>
+      <div id="options"></div>
+      
+      <div class="controls">
+        <button id="nextBtn" disabled>下一题 ➜</button>
+        <div class="score" id="score">得分: 0</div>
+      </div>
+  </div>
+</div>
+
+<script>
+// ====== Google Apps Script URL (不用改) ======
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyesd_nF4qfFc6RIyZtTHp-bLpKPs3nDZoQuU88iA6dJRMPZReWeys-YZAFRcOnPP389Q/exec";
+
+// ====== 题库数据 (30题) ======
+const rawData = `
+1,以文字写出 802 405。 A. 八万二千四百零五 B. 八十万二千四百零五 C. 八十二万零四百零五 D. 八百零二万四千零五,B
+2,哪项数字中，“7”的数位是万位？ A. 712 345 B. 570 123 C. 407 890 D. 321 070,B
+3,由 4 个十万、6 个千、3 个百和 9 个一组成的数目是： A. 460 309 B. 406 390 C. 406 309 D. 463 009,C
+4,下面哪个数目是质数 (Prime Number)？ A. 15 B. 27 C. 37 D. 51,C
+5,在 1 至 20 之间，共有多少个质数？ A. 7 个 B. 8 个 C. 9 个 D. 10 个,B
+6,罐子 A 里有 5 000 颗豆子。罐子 B 的体积是罐子 A 的两倍。估算罐子 B 里豆子的数量。 A. 大约 2 500 颗 B. 大约 5 000 颗 C. 大约 10 000 颗 D. 大约 20 000 颗,C
+7,将 745 823 舍入到最接近的十万位。 A. 700 000 B. 740 000 C. 750 000 D. 800 000,A
+8,哪个数目舍入到最接近的万位后是 260 000？ A. 254 999 B. 265 100 C. 259 400 D. 268 000,C
+9,完成以下数列： 120 450, 130 450, ________, 150 450 A. 131 450 B. 140 450 C. 140 550 D. 141 450,B
+10,以下是一个递减数列： 880 000, 780 000, 680 000, 580 000。这个数列的规律是什么？ A. 十万十万地数 B. 一万一万地数 C. 十万十万地减 D. 一万一万地减,C
+11,计算 \\(125\\,400 + 36\\,280 + 9\\,500 + 421\\) 的和。 A. 171 601 B. 171 501 C. 161 601 D. 172 601,A
+12,\\(800\\,000 - 156\\,240 - 23\\,900 =\\) A. 619 860 B. 620 860 C. 643 760 D. 619 760,A
+13,哪项算式的积在 1 000 000 以内？ A. 12 000 x 100 B. 9 500 x 120 C. 45 000 x 25 D. 8 800 x 12,D
+14,\\(456\\,000 \\div 1000 =\\) A. 45.6 B. 456 C. 4 560 D. 45 600,B
+15,计算 \\(320 + 150 \\times 4\\)。 A. 1 880 B. 920 C. 640 D. 1 280,B
+16,\\((90\\,000 - 15\\,000) \\div 50 =\\) A. 150 B. 1 500 C. 15 000 D. 75 000,B
+17,找出 a 的值：\\(a \\times 25 = 1\\,000\\)。 A. 4 B. 40 C. 400 D. 250,B
+18,\\(540 \\div B = 6\\)。B 代表什么数值？ A. 9 B. 60 C. 90 D. 3 240,C
+19,一家工厂每天生产 12 500 个口罩。计算该工厂在 30 天内的口罩总产量。 A. 37 500 B. 375 000 C. 350 000 D. 3 750 000,B
+20,林伯伯有 456 120 粒红毛丹，他卖掉了 120 500 粒，后来又采收了 45 000 粒。林伯伯现在有多少粒红毛丹？ A. 380 620 B. 335 620 C. 531 620 D. 290 620,A
+21,在一项慈善活动中，三个团体共筹得 850 000 令吉。第一个团体筹得 250 000 令吉，第二个团体筹得 310 000 令吉。计算第三个团体筹得的款项。 A. 290 000 令吉 B. 300 000 令吉 C. 560 000 令吉 D. 240 000 令吉,A
+22,学校食堂买了 15 箱矿泉水，每箱有 24 瓶。校方将这些矿泉水平分给 8 个班级。每个班级可获得多少瓶矿泉水？ A. 45 瓶 B. 40 瓶 C. 360 瓶 D. 30 瓶,A
+23,\\(p \\div 100 = 850\\)。p 的值是多少？ A. 8.5 B. 85 C. 8 500 D. 85 000,D
+24,小明有 m 本书。他把书平分给 12 个朋友，每个朋友得到 15 本。用字母表示未知数的算式是： A. m + 12 = 15 B. m x 12 = 15 C. m ÷ 12 = 15 D. 15 ÷ m = 12,C
+25,计算 \\(600\\,000 \\div (12 + 8)\\)。 A. 50 000 B. 30 000 C. 60 000 D. 75 000,B`;
+
+// ====== 数据解析 ======
+const data = rawData.trim().split("\n").map((line, index) => {
+  const firstComma = line.indexOf(',');
+  const lastComma = line.lastIndexOf(',');
+  
+  if (firstComma === -1 || lastComma === -1 || firstComma === lastComma) return null;
+
+  const qid = line.substring(0, firstComma);
+  const fullContent = line.substring(firstComma + 1, lastComma).trim();
+  const answerChar = line.substring(lastComma + 1).trim().toUpperCase();
+
+  const optStart = fullContent.indexOf("A.");
+  const qtext = fullContent.slice(0, optStart).trim();
+  const optRaw = fullContent.slice(optStart);
+
+  const optParts = optRaw.split(/\s(?=[A-D]\.\s)/);
+  if(optParts[0].startsWith("A. ")) optParts[0] = optParts[0];
+
+  const opts = optParts.map(s => s.replace(/^[A-D]\.\s*/, "").trim());
+
+  return { 
+    q: qtext, 
+    options: opts, 
+    answer: {A:0, B:1, C:2, D:3}[answerChar] 
+  };
+}).filter(item => item !== null);
+
+// ====== 全局变量 ======
+let current = 0;
+let score = 0;
+let answered = false;
+let studentName = "";
+let studentClass = "";
+let studentEmail = ""; // 全局邮箱变量
+
+// ====== DOM 元素 ======
+const startScreen = document.getElementById('start-screen');
+const quizContent = document.getElementById('quiz-content');
+const infoDisplay = document.getElementById('student-info-display');
+const classInput = document.getElementById('student-class');
+
+document.getElementById('total').textContent = data.length;
+
+// ====== 1. 登录与启动逻辑 ======
+
+function parseJwt (token) {
+    var base64Url = token.split('.')[1];
+    var base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    var jsonPayload = decodeURIComponent(window.atob(base64).split('').map(function(c) {
+        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+    }).join(''));
+    return JSON.parse(jsonPayload);
+}
+
+function handleCredentialResponse(response) {
+    console.log("Encoded JWT ID token: " + response.credential);
+    const responsePayload = parseJwt(response.credential);
+    studentName = responsePayload.name;
+    studentEmail = responsePayload.email; // 获取并存储邮箱
+    
+    // 隐藏 Google 按钮，显示欢迎信息
+    document.querySelector('.g_id_signin').style.display = 'none';
+    const welcomeDiv = document.getElementById('welcome-msg');
+    welcomeDiv.style.display = 'block';
+    welcomeDiv.innerHTML = `🎉 欢迎, ${studentName}!<br><small>(${studentEmail})</small>`;
+    
+    checkAndStart();
+}
+
+function checkAndStart() {
+    const sClass = classInput.value;
+    if (sClass) {
+        studentClass = sClass;
+        setTimeout(startQuiz, 1000);
+    } else {
+        alert("登录成功！请选择班级以开始。");
+        const btn = document.getElementById('manualStartBtn');
+        btn.style.display = 'block';
+        btn.onclick = function() {
+            if(!classInput.value) {
+                alert("请先选择您的班级！");
+            } else {
+                studentClass = classInput.value;
+                startQuiz();
+            }
+        };
+    }
+}
+
+// 监听班级选择变化
+classInput.addEventListener('change', function() {
+    // 逻辑保留
+});
+
+// ====== 2. 测验逻辑 ======
+function startQuiz() {
+    startScreen.style.display = 'none';
+    quizContent.style.display = 'block';
+    infoDisplay.textContent = `学生: ${studentName} (${studentClass})`; 
+    loadQuestion();
+}
+
+function loadQuestion(){
+  answered = false;
+  document.getElementById('nextBtn').disabled = true;
+  document.getElementById('nextBtn').textContent = "下一题 ➜";
+  
+  // 如果做完了，提交成绩
+  if(current >= data.length) {
+      submitToGoogleSheet();
+      return;
+  }
+
+  const q = data[current];
+  document.getElementById('question').innerHTML = q.q;
+  document.getElementById('cur').textContent = current + 1;
+  
+  const optsDiv = document.getElementById('options');
+  optsDiv.innerHTML = '';
+  
+  q.options.forEach((opt,i)=>{
+    const div = document.createElement('div');
+    div.className='opt';
+    div.innerHTML = opt;
+    div.addEventListener('click',()=>selectOption(div,i));
+    optsDiv.appendChild(div);
+  });
+  
+  if(current === data.length - 1) {
+      document.getElementById('nextBtn').textContent = "提交成绩 ✅";
+  }
+  
+  if(window.MathJax) MathJax.typesetPromise();
+}
+
+function selectOption(el, index){
+  if(answered) return;
+  answered = true;
+  const q = data[current];
+  const all = document.querySelectorAll('.opt');
+  
+  all.forEach((d,i)=>{ if(i === q.answer) d.classList.add('correct'); });
+  
+  if(index !== q.answer) {
+      el.classList.add('wrong'); 
+  } else {
+      score++; // 这里正确累加了答对的题数
+  }
+  
+  document.getElementById('score').textContent = '得分: ' + score;
+  document.getElementById('nextBtn').disabled = false;
+}
+
+document.getElementById('nextBtn').addEventListener('click', () => {
+  current++;
+  loadQuestion();
+});
+
+// ====== 3. 提交数据逻辑 (核心修改处) ======
+function submitToGoogleSheet() {
+    quizContent.innerHTML = `
+        <div style="text-align:center; padding:50px;">
+            <h2 style="color:#f39c12; font-size: 2.5rem;">⏳ 正在提交成绩...</h2>
+            <p>请稍候，系统正在记录您的分数。</p>
+        </div>
+    `;
+
+    const formData = new URLSearchParams();
+    formData.append("name", studentName);
+    formData.append("email", studentEmail); // 修改1: 发送邮箱
+    formData.append("class", studentClass);
+    
+    // 修改2: 计算百分比分数 (例如 80)
+    let percentScore = Math.round((score / data.length) * 100);
+    formData.append("score", percentScore);
+    
+    // 修改3: 发送答对的题数 (例如 24) 供 GAS 代码读取
+    formData.append("correct", score); 
+
+    fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.text())
+    .then(text => showFinalResult(true))
+    .catch(error => showFinalResult(false));
+}
+
+function showFinalResult(isSuccess) {
+    let msg = isSuccess ? 
+        `<div class="result-box result-success">✅ 成绩提交成功！做得好！</div>` : 
+        `<div class="result-box result-error">⚠️ 网络连接错误。请截图此页面发给老师。</div>`;
+
+    quizContent.innerHTML = `
+        <div style="text-align:center; padding: 30px;">
+            <h2 style="color:#2c3e50; font-size: 2.5rem;">恭喜完成, ${studentName}!🎉</h2>
+            <p style="font-size: 1.3rem;">班级: <strong>${studentClass}</strong></p>
+            <div class="final-score-big">
+                ${score} / ${data.length}
+            </div>
+            ${msg}
+            <button id="manualStartBtn" onclick="location.reload()" style="display:inline-block; margin-top:30px;">再做一次 🔄</button>
+        </div>
+    `;
+}
+</script>
+</body>
+</html>
